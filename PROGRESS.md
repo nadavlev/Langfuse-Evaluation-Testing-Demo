@@ -21,7 +21,10 @@
 - `compare.py`: runs `no_eval.main()` then `run_eval.evaluate(...)`, prints
   both, and calls out the failure count + mean score no_eval.py would have
   missed.
+- `tests/`: `test_judge.py` (1.0 / 0.5 / 0.0 scoring paths),
+  `test_workflow.py` (`answer_question` returns a string, works offline),
+  `test_run_eval.py` (gate logic: mean 0.75 -> exit 1, mean 0.85 -> exit 0).
+  All 9 tests pass with no Langfuse credentials set.
 
 ## Remaining
-- tests (pytest)
 - README.md
