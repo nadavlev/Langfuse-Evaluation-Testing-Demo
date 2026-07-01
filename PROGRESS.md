@@ -9,9 +9,15 @@
 - `eval_dataset.py`: `EvalCase` dataclass + `load_dataset()`. 10 cases: 7
   answerable, 3 trap cases (workflow has no answer for them, so it returns
   the fallback string - designed to fail scoring).
+- `run_eval.py`: `CI_GATE_THRESHOLD = 0.8` constant, `evaluate()` runs each
+  case through `answer_question` inside a Langfuse span, scores it via
+  `score_output`, and submits the score to the trace with
+  `client.create_score(...)`. Optional dataset sync to `step3-eval-set` when
+  credentials are present (skipped + warning logged otherwise).
+  Verified: exits 1 with mean score 0.700 (3 trap-case failures pull it
+  below 0.8), with no credentials set.
 
 ## Remaining
-- run_eval.py (CI gate + Langfuse score submission + optional dataset sync)
 - no_eval.py (vibes baseline)
 - compare.py (before/after demo)
 - tests (pytest)
