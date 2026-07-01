@@ -18,8 +18,10 @@
   below 0.8), with no credentials set.
 - `no_eval.py`: runs all 10 questions, spot-checks 3 random outputs, prints
   "looks good!" - no scoring, no gate.
+- `compare.py`: runs `no_eval.main()` then `run_eval.evaluate(...)`, prints
+  both, and calls out the failure count + mean score no_eval.py would have
+  missed.
 
 ## Remaining
-- compare.py (before/after demo)
 - tests (pytest)
 - README.md
