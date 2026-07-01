@@ -25,6 +25,8 @@
   `test_workflow.py` (`answer_question` returns a string, works offline),
   `test_run_eval.py` (gate logic: mean 0.75 -> exit 1, mean 0.85 -> exit 0).
   All 9 tests pass with no Langfuse credentials set.
+- `README.md`: mistake/fix narrative, how Langfuse operationalizes each
+  part, run instructions, restated acceptance checklist, Learn more links.
 
 ## Remaining
-- README.md
+- None. All spec items and acceptance criteria are implemented and verified.
