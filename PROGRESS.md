@@ -16,9 +16,10 @@
   credentials are present (skipped + warning logged otherwise).
   Verified: exits 1 with mean score 0.700 (3 trap-case failures pull it
   below 0.8), with no credentials set.
+- `no_eval.py`: runs all 10 questions, spot-checks 3 random outputs, prints
+  "looks good!" - no scoring, no gate.
 
 ## Remaining
-- no_eval.py (vibes baseline)
 - compare.py (before/after demo)
 - tests (pytest)
 - README.md
