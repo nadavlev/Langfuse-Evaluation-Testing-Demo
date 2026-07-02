@@ -150,6 +150,44 @@ take precedence over `.env` if both are present.
       good!` while `run_eval.py` shows 3 failures and a below-threshold
       mean score.
 
+## Not included but could be added
+
+This demo deliberately stays narrow (eval dataset + trace instrumentation +
+LLM-as-judge scoring + a CI gate). Langfuse has a lot more surface area that
+wasn't touched here:
+
+- **Real LLM-as-judge / managed evaluators** - `judge.py` is a deterministic
+  heuristic stub. Langfuse can run LLM-based evaluators (its own hosted
+  ones, or a custom one calling out to a real model) automatically on
+  incoming traces, instead of a separate eval script driving the scoring.
+- **Prompt management** - versioned, centrally-managed prompts fetched at
+  runtime via `client.get_prompt(...)`, with prompt-level tracing linkage.
+  `workflow.py` hardcodes its answers directly, no prompts involved.
+- **Sessions and users** - grouping multiple traces under a `session_id` /
+  `user_id` to analyze multi-turn conversations or per-user behavior. Every
+  trace here is a single, independent question/answer pair.
+- **Cost and token usage tracking** - Langfuse aggregates `usage_details` /
+  `cost_details` per trace and rolls them up into dashboards. There's
+  nothing to track here since no real LLM calls are made.
+- **Human annotation queues** - manual review/labeling of traces in the
+  Langfuse UI, useful for building or auditing an eval set. This demo's
+  dataset is hand-written instead.
+- **Alerting** - notifying a channel (e.g. Slack) when scores or error
+  rates cross a threshold, as a complement to (or instead of) a hard CI
+  gate.
+- **Dataset experiment runs** (`run_experiment` / dataset run linkage) -
+  Langfuse can formally group a full eval pass as a named "run" against a
+  dataset, with per-item pass/fail visible in the UI and easy run-over-run
+  comparison. `run_eval.py` pushes dataset items and per-trace scores but
+  doesn't use this run-grouping API.
+- **Framework integrations** - drop-in instrumentation for LangChain,
+  LlamaIndex, the OpenAI SDK, etc. `workflow.py` uses the plain `@observe`
+  decorator since there's no framework in the loop.
+- **Media/attachment tracking** - logging images, audio, or other binary
+  attachments alongside a trace.
+- **Multi-tenant access control** - project-level roles/permissions for
+  teams sharing a Langfuse instance.
+
 ## Learn more
 
 - [Langfuse docs](https://langfuse.com/docs)
