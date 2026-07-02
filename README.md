@@ -54,6 +54,8 @@ eyeballs 3 random outputs, and declares `looks good!`. It never notices that
   v2.x API - method names like `get_client()`, `@observe`, and
   `create_score()` are v4-specific).
 - `pytest` for the test suite.
+- `python-dotenv`, to load `LANGFUSE_*` credentials from a local `.env` file
+  if one exists.
 - No other dependencies. No real LLM calls, no real retrieval, no web UI.
 
 ## Run instructions
@@ -61,6 +63,8 @@ eyeballs 3 random outputs, and declares `looks good!`. It never notices that
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+
+cp .env.example .env  # optional - only needed for real Langfuse tracing, see below
 
 python compare.py   # vibes approach vs. scored eval, side by side, with CI result
 python run_eval.py  # exits 0 if the gate passes, 1 if it fails
@@ -76,9 +80,58 @@ regression that `no_eval.py`'s vibe check would have missed and shipped.
 ### Optional: real Langfuse tracing
 
 If `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, and `LANGFUSE_HOST` are set
-as environment variables, traces, scores, and the eval dataset sync all
-flow to that real Langfuse instance. If they're not set, everything above
-still runs and passes - the SDK just no-ops instead of sending data.
+- as real environment variables, or loaded from a `.env` file - traces,
+scores, and the eval dataset sync all flow to that real Langfuse instance.
+If they're not set, everything above still runs and passes - the SDK just
+no-ops instead of sending data.
+
+#### Getting the API keys
+
+1. Create a free account at [cloud.langfuse.com/auth/sign-up](https://cloud.langfuse.com/auth/sign-up)
+   (or [self-host Langfuse](https://langfuse.com/self-hosting) instead of
+   using the managed cloud).
+2. Create a project (or use an existing one).
+3. In the project, go to **Settings -> API Keys** and create a new API key
+   pair. This gives you a **public key** (`pk-lf-...`) and a **secret key**
+   (`sk-lf-...`) - the secret key is only shown once, so copy it
+   immediately.
+4. Note the region your project lives in - it determines `LANGFUSE_HOST`:
+   - EU: `https://cloud.langfuse.com`
+   - US: `https://us.cloud.langfuse.com`
+   - Japan: `https://jp.cloud.langfuse.com`
+   - HIPAA: `https://hipaa.cloud.langfuse.com`
+   (Region is chosen when you create the account/project - check the URL
+   you're logged in under if unsure.)
+
+#### Loading the keys via `.env`
+
+The repo ships an `.env.example` template. Copy it to `.env` and fill in
+the three values from the steps above:
+
+```bash
+cp .env.example .env
+```
+
+Then edit `.env`:
+
+```bash
+LANGFUSE_PUBLIC_KEY=pk-lf-...
+LANGFUSE_SECRET_KEY=sk-lf-...
+LANGFUSE_HOST=https://cloud.langfuse.com   # match your region
+```
+
+`workflow.py` calls `load_dotenv()` on import (before any Langfuse code
+runs), so every script (`run_eval.py`, `no_eval.py`, `compare.py`) and the
+test suite picks up `.env` automatically - no extra flags needed:
+
+```bash
+python run_eval.py
+```
+
+`.env` is listed in `.gitignore` and is never committed - only
+`.env.example` (with placeholder values) is checked in. Real exported
+environment variables (`export LANGFUSE_PUBLIC_KEY=...`) still work too and
+take precedence over `.env` if both are present.
 
 ## Acceptance checklist
 

@@ -4,7 +4,16 @@ No real retrieval or LLM call is used - answers come from a hardcoded dict.
 This stands in for the "workflow under test" in the eval demo.
 """
 
-from langfuse import observe
+from dotenv import load_dotenv
+
+# Loaded here, before any Langfuse code runs, so LANGFUSE_PUBLIC_KEY /
+# LANGFUSE_SECRET_KEY / LANGFUSE_HOST from a local .env file (see
+# .env.example) are in os.environ no matter which script imports this
+# module first. If .env doesn't exist, or the vars are unset, this is a
+# no-op - existing environment variables always take precedence.
+load_dotenv()
+
+from langfuse import observe  # noqa: E402
 
 FALLBACK_ANSWER = "I don't have information about that."
 
